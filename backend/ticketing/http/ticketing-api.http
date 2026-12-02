@@ -6,6 +6,7 @@
 @qrToken = 797e37a2-530a-4a16-a43d-47d7f11cf1aa
 
 ---CONCERTS---
+
 ### Alle öffentlichen Konzerte anzeigen
 GET {{baseUrl}}/api/concerts
 
@@ -136,4 +137,8 @@ POST http://localhost:8080/api/webhooks/payments
 Content-Type: application/json
 X-Webhook-Signature: d723a9f1151d3805ef0e72667394638abccf7bb3bc3ba1ffb9873cff35a380c0
 
-{"eventId":"evt_mailpit_002","orderId":2,"status":"PAID"}
+{
+  "eventId": "evt_mailpit_002",
+  "orderId": 2,
+  "status": "PAID"
+}

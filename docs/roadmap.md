@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Erledigt
+
 - Spring Boot Backend
 - PostgreSQL + Flyway
 - Feature-basierte Struktur
@@ -16,12 +17,14 @@
 - Tests mit Gradle/Testcontainers
 
 ## Nächster Schritt
+
 - Mailtext professionalisieren
 - Order-Lifecycle sauberer machen
 - Reservierungsdauer konfigurierbar machen
 - QR-Code-Ausgabe verbessern
 
 ## Danach
+
 - React-Frontend
 - Echter Payment Provider, vermutlich Mollie
 - Admin-Scanner für Einlass

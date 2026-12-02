@@ -1,6 +1,4 @@
-import type {
-    AdminTicketCategory,
-} from '../../api/adminTicketCategoryApi';
+import type {AdminTicketCategory,} from '../../api/adminTicketCategoryApi';
 
 type TicketCategoryRowProps = {
     category: AdminTicketCategory;

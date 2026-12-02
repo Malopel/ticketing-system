@@ -7,11 +7,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-
-import org.springframework.http.HttpHeaders;
 
 import java.math.RoundingMode;
 import java.util.Map;
@@ -105,13 +104,16 @@ public class MolliePaymentProvider implements PaymentProvider {
 
             @JsonProperty("_links")
             MollieLinks links
-    ) {}
+    ) {
+    }
 
     private record MollieLinks(
             MollieLink checkout
-    ) {}
+    ) {
+    }
 
     private record MollieLink(
             String href
-    ) {}
+    ) {
+    }
 }

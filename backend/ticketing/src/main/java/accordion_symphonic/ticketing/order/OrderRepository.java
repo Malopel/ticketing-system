@@ -1,7 +1,6 @@
 package accordion_symphonic.ticketing.order;
 
 import jakarta.persistence.LockModeType;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -18,22 +17,22 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-        select o
-        from Order o
-        where o.id = :orderId
-          and o.concert.id = :concertId
-        """)
+            select o
+            from Order o
+            where o.id = :orderId
+              and o.concert.id = :concertId
+            """)
     Optional<Order> findByIdAndConcertIdForUpdate(
-                    @Param("orderId") Long orderId,
-                    @Param("concertId") Long concertId
-            );
+            @Param("orderId") Long orderId,
+            @Param("concertId") Long concertId
+    );
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-        select o
-        from Order o
-        where o.id = :orderId
-        """)
+            select o
+            from Order o
+            where o.id = :orderId
+            """)
     Optional<Order> findByIdForUpdate(
             @Param("orderId") Long orderId
     );

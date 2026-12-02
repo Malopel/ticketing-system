@@ -12,15 +12,6 @@ public record CsvPreviewResult(
         List<Item> items,
         String fileSha256
 ) {
-    public record Item(
-            long rowNumber,
-            LocalDate bookingDate,
-            String orderReference,
-            BigDecimal amount,
-            Status status,
-            String message
-    ) {}
-
     public enum Status {
         READY,
         MULTIPLE_REFERENCES,
@@ -34,5 +25,15 @@ public record CsvPreviewResult(
         ORDER_EXPIRED,
         AMOUNT_MISMATCH,
         CONCERT_UNAVAILABLE
+    }
+
+    public record Item(
+            long rowNumber,
+            LocalDate bookingDate,
+            String orderReference,
+            BigDecimal amount,
+            Status status,
+            String message
+    ) {
     }
 }

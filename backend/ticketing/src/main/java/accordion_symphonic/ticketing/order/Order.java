@@ -2,54 +2,18 @@ package accordion_symphonic.ticketing.order;
 
 import accordion_symphonic.ticketing.concert.Concert;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-
 @Getter
 @Entity
 @Table(name = "orders")
 public class Order {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "concert_id")
-    private Concert concert;
-
-    @Column(nullable = false)
-    private String customerEmail;
-
-    @Column(nullable = false, unique = true, length = 64)
-    private String accessTokenHash;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private OrderStatus status;
-
-    @Column(nullable = false)
-    private BigDecimal totalAmount;
-
-    @Column(nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(nullable = false)
-    private LocalDateTime expiresAt;
-
-    private LocalDateTime paidAt;
-
-    private LocalDateTime paymentExpiresAt;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "payment_method")
-    private PaymentMethod paymentMethod;
 
     @Getter(AccessLevel.NONE)
     @OneToMany(
@@ -58,11 +22,35 @@ public class Order {
             orphanRemoval = true
     )
     private final List<OrderItem> items = new ArrayList<>();
-
-    @Column(name="public_id", nullable = false, unique = true, length = 20)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "concert_id")
+    private Concert concert;
+    @Column(nullable = false)
+    private String customerEmail;
+    @Column(nullable = false, unique = true, length = 64)
+    private String accessTokenHash;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private OrderStatus status;
+    @Column(nullable = false)
+    private BigDecimal totalAmount;
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
+    @Column(nullable = false)
+    private LocalDateTime expiresAt;
+    private LocalDateTime paidAt;
+    private LocalDateTime paymentExpiresAt;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method")
+    private PaymentMethod paymentMethod;
+    @Column(name = "public_id", nullable = false, unique = true, length = 20)
     private String publicId;
 
-    protected Order() { }
+    protected Order() {
+    }
 
     public Order(
             Concert concert,
@@ -81,6 +69,26 @@ public class Order {
         this.expiresAt = expiresAt;
         this.paymentExpiresAt = null;
         this.publicId = publicId;
+    }
+
+    public static Order createPrintOrder(
+            Concert concert,
+            String accessTokenHash,
+            String publicId
+    ) {
+        Order order = new Order(
+                concert,
+                "printed-tickets@internal",
+                accessTokenHash,
+                LocalDateTime.now(),
+                LocalDateTime.now().plusYears(10),
+                publicId
+        );
+
+        order.status = OrderStatus.PAID;
+        order.paidAt = LocalDateTime.now();
+
+        return order;
     }
 
     public void addItem(OrderItem item) {
@@ -122,7 +130,7 @@ public class Order {
     public void expire() {
         if (
                 this.status == OrderStatus.RESERVED ||
-                this.status == OrderStatus.PAYMENT_PENDING
+                        this.status == OrderStatus.PAYMENT_PENDING
         ) {
             this.status = OrderStatus.EXPIRED;
         }
@@ -157,25 +165,5 @@ public class Order {
         return this.status == OrderStatus.PAYMENT_PENDING
                 && this.paymentExpiresAt != null
                 && this.paymentExpiresAt.isBefore(LocalDateTime.now());
-    }
-
-    public static Order createPrintOrder(
-            Concert concert,
-            String accessTokenHash,
-            String publicId
-    ) {
-        Order order = new Order(
-                concert,
-                "printed-tickets@internal",
-                accessTokenHash,
-                LocalDateTime.now(),
-                LocalDateTime.now().plusYears(10),
-                publicId
-        );
-
-        order.status = OrderStatus.PAID;
-        order.paidAt = LocalDateTime.now();
-
-        return order;
     }
 }

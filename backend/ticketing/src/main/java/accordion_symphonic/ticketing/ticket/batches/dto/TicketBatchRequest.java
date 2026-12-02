@@ -7,10 +7,11 @@ import jakarta.validation.constraints.NotEmpty;
 
 import java.util.List;
 
-public record TicketBatchRequest (
+public record TicketBatchRequest(
         @NotBlank
         String label,
 
         @NotEmpty
         List<@Valid OrderItemRequest> items
-) {}
+) {
+}

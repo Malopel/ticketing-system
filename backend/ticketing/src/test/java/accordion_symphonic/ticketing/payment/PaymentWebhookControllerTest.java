@@ -1,8 +1,8 @@
 package accordion_symphonic.ticketing.payment;
 
-import accordion_symphonic.ticketing.payment.exception.PaymentExceptionHandler;
 import accordion_symphonic.ticketing.payment.dto.PaymentWebhookRequest;
 import accordion_symphonic.ticketing.payment.exception.InvalidPaymentWebhookSignatureException;
+import accordion_symphonic.ticketing.payment.exception.PaymentExceptionHandler;
 import accordion_symphonic.ticketing.payment.service.PaymentWebhookService;
 import accordion_symphonic.ticketing.payment.web.PaymentWebhookController;
 import accordion_symphonic.ticketing.security.SecurityConfig;
@@ -15,10 +15,10 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 

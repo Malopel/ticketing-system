@@ -3,24 +3,16 @@ import './styles/OrderStatusPage.css'
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Link, useParams} from 'react-router-dom';
 
-import {
-    getOrder,
-    type OrderResponse,
-} from '../api/orderApi.ts';
+import {getOrder, type OrderResponse,} from '../api/orderApi.ts';
 import {useOrderCountdown} from '../hooks/useOrderCountdown.ts';
 
-import PaymentSection
-    from '../components/checkout/PaymentSection.tsx';
+import PaymentSection from '../components/checkout/PaymentSection.tsx';
 import OrderStatusCard from '../components/order/OrderStatusCard.tsx';
 import OrderDetails from '../components/order/OrderDetails.tsx';
 
-import BankTransferInstruction, {
-    type BankTransferInstructions,
-} from '../components/BankTransferInstructions.tsx';
+import BankTransferInstruction, {type BankTransferInstructions,} from '../components/BankTransferInstructions.tsx';
 
-import {
-    getBankTransferInstructions,
-} from '../api/bankTransferApi.ts';
+import {getBankTransferInstructions,} from '../api/bankTransferApi.ts';
 
 type StoredOrderAccess = {
     concertId: number;

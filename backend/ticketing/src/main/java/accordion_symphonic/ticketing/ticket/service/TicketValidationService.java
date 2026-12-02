@@ -6,9 +6,7 @@ import accordion_symphonic.ticketing.concert.exception.ConcertIsCancelledExcepti
 import accordion_symphonic.ticketing.concert.exception.ConcertNotFoundException;
 import accordion_symphonic.ticketing.ticket.Ticket;
 import accordion_symphonic.ticketing.ticket.TicketRepository;
-import accordion_symphonic.ticketing.ticket.TicketStatus;
 import accordion_symphonic.ticketing.ticket.dto.TicketResponse;
-import accordion_symphonic.ticketing.ticket.exception.TicketIsNotValidException;
 import accordion_symphonic.ticketing.ticket.exception.TicketNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +31,7 @@ public class TicketValidationService {
 
     @Transactional
     public TicketResponse useTicket(Long concertId, String qrToken) {
-        Ticket ticket  = findTicketForConcertForUpdate(concertId, qrToken);
+        Ticket ticket = findTicketForConcertForUpdate(concertId, qrToken);
 
         ensureConcertIsNotCancelled(ticket);
 

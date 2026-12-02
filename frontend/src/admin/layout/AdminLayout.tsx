@@ -1,8 +1,4 @@
-import {
-    Link,
-    NavLink,
-    Outlet
-} from 'react-router-dom';
+import {Link, NavLink, Outlet} from 'react-router-dom';
 
 import {useAdminAuth} from '../auth/adminAuthContext';
 

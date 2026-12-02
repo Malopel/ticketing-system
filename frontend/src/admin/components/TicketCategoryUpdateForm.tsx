@@ -1,12 +1,6 @@
-import {
-    type FormEvent,
-    useState,
-} from 'react';
+import {type FormEvent, useState,} from 'react';
 
-import {
-    type AdminTicketCategory,
-    updateAdminTicketCategory,
-} from '../api/adminTicketCategoryApi';
+import {type AdminTicketCategory, updateAdminTicketCategory,} from '../api/adminTicketCategoryApi';
 
 type TicketCategoryUpdateFormProps = {
     concertId: number;

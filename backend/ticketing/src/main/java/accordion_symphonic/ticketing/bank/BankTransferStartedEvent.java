@@ -10,4 +10,5 @@ public record BankTransferStartedEvent(
         String publicId,
         BigDecimal amount,
         LocalDateTime paymentExpiresAt
-) {}
+) {
+}

@@ -1,16 +1,8 @@
-import {
-    type FormEvent,
-    useState,
-} from 'react';
+import {type FormEvent, useState,} from 'react';
 
-import {
-    Link,
-    useNavigate,
-} from 'react-router-dom';
+import {Link, useNavigate,} from 'react-router-dom';
 
-import {
-    createAdminConcert,
-} from '../api/adminConcertApi'
+import {createAdminConcert,} from '../api/adminConcertApi'
 
 function AdminConcertCreatePage() {
     const navigate = useNavigate();

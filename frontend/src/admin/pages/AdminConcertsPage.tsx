@@ -1,15 +1,8 @@
 import {Link} from 'react-router-dom';
 
-import {
-    useEffect,
-    useState,
-} from 'react';
+import {useEffect, useState,} from 'react';
 
-import {
-    getAdminConcerts,
-    type AdminConcert,
-    type AdminConcertStatus,
-} from '../api/adminConcertApi';
+import {type AdminConcert, type AdminConcertStatus, getAdminConcerts,} from '../api/adminConcertApi';
 
 
 import './styles/AdminConcertsPage.css'

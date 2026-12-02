@@ -1,20 +1,14 @@
 import {useState} from 'react';
 
-import type {
-    AdminConcertStatus,
-} from '../../api/adminConcertApi';
+import type {AdminConcertStatus,} from '../../api/adminConcertApi';
 
-import {useAdminTicketCategories}
-    from '../../hooks/useAdminTicketCategories';
+import {useAdminTicketCategories} from '../../hooks/useAdminTicketCategories';
 
-import TicketCategoryRow
-    from './TicketCategoryRow';
+import TicketCategoryRow from './TicketCategoryRow';
 
-import TicketCategoryCreateForm
-    from '../../components/TicketCategoryCreateForm';
+import TicketCategoryCreateForm from '../../components/TicketCategoryCreateForm';
 
-import TicketCategoryUpdateForm
-    from '../../components/TicketCategoryUpdateForm';
+import TicketCategoryUpdateForm from '../../components/TicketCategoryUpdateForm';
 
 type TicketCategoriesSectionProps = {
     concertId: number;

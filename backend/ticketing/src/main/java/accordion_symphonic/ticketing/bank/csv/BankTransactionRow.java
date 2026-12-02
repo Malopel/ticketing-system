@@ -10,4 +10,5 @@ record BankTransactionRow(
         BigDecimal amount,
         String currency,
         List<String> references
-) {}
+) {
+}

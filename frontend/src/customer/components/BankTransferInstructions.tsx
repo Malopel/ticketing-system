@@ -1,6 +1,6 @@
 import './styles/BankTransferInstructions.css';
 
-import {useState, useRef, type ReactNode} from 'react';
+import {type ReactNode, useRef, useState} from 'react';
 import {QRCodeCanvas} from "qrcode.react";
 
 export type BankTransferInstructions = {
@@ -171,7 +171,6 @@ function BankTransferInstruction({payment}: Props) {
                         Alle Zahlungsdaten kopieren
                     </CopyButton>
                 </div>
-
 
 
                 <div className="bank-payment__qr-section">

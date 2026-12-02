@@ -1,8 +1,8 @@
 package accordion_symphonic.ticketing.mail;
 
 import accordion_symphonic.ticketing.order.Order;
-import accordion_symphonic.ticketing.ticket.service.TicketPdfService;
 import accordion_symphonic.ticketing.ticket.dto.TicketResponse;
+import accordion_symphonic.ticketing.ticket.service.TicketPdfService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
@@ -31,7 +31,7 @@ public class TicketEmailService {
     public TicketEmailService(
             JavaMailSender mailSender,
             TicketPdfService ticketPdfService,
-            @Value("${ticketing.mail.from}")String from,
+            @Value("${ticketing.mail.from}") String from,
             @Value("${ticketing.mail.from-name}") String fromName
     ) {
         this.mailSender = mailSender;

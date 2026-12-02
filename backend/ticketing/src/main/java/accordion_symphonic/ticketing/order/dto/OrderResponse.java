@@ -25,7 +25,7 @@ public record OrderResponse(
         PaymentMethod paymentMethod,
         List<OrderItemResponse> items
 ) {
-    public static  OrderResponse fromEntity(Order order) {
+    public static OrderResponse fromEntity(Order order) {
         return new OrderResponse(
                 order.getId(),
                 order.getPublicId(),

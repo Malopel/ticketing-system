@@ -3,8 +3,8 @@ package accordion_symphonic.ticketing.mail;
 import accordion_symphonic.ticketing.concert.Concert;
 import accordion_symphonic.ticketing.order.Order;
 import accordion_symphonic.ticketing.ticket.Ticket;
-import accordion_symphonic.ticketing.ticket.service.TicketPdfService;
 import accordion_symphonic.ticketing.ticket.dto.TicketResponse;
+import accordion_symphonic.ticketing.ticket.service.TicketPdfService;
 import accordion_symphonic.ticketing.ticketcategory.TicketCategory;
 import jakarta.mail.BodyPart;
 import jakarta.mail.Message;
@@ -23,9 +23,7 @@ import java.util.List;
 import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class TicketEmailServiceTest {
 

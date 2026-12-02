@@ -1,16 +1,9 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act, render, screen} from '@testing-library/react';
-import {
-    MemoryRouter,
-    Route,
-    Routes,
-} from 'react-router-dom';
+import {MemoryRouter, Route, Routes,} from 'react-router-dom';
 
 import OrderStatusPage from './OrderStatusPage.tsx';
-import {
-    getOrder,
-    type OrderResponse,
-} from '../api/orderApi.ts';
+import {getOrder, type OrderResponse,} from '../api/orderApi.ts';
 
 vi.mock('../api/orderApi', async () => {
     const actual =

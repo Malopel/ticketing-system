@@ -1,27 +1,19 @@
-import {
-    useEffect,
-    useState,
-} from 'react';
+import {useEffect, useState,} from 'react';
+
+import {Link, useParams,} from 'react-router-dom';
 
 import {
-    Link,
-    useParams,
-} from 'react-router-dom';
-
-import {
+    type AdminConcert,
+    type AdminConcertStatus,
     archiveAdminConcert,
     cancelAdminConcert,
     getAdminConcert,
     publishAdminConcert,
-    type AdminConcert,
-    type AdminConcertStatus,
 } from '../api/adminConcertApi';
 
-import UpdateConcertForm
-    from '../components/UpdateConcertForm';
+import UpdateConcertForm from '../components/UpdateConcertForm';
 
-import TicketCategorySection
-    from './components/TicketCategorySection';
+import TicketCategorySection from './components/TicketCategorySection';
 
 import './styles/AdminConcertDetailPage.css';
 

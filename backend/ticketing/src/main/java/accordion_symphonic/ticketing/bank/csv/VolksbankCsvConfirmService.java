@@ -6,7 +6,6 @@ import accordion_symphonic.ticketing.order.OrderRepository;
 import accordion_symphonic.ticketing.order.OrderStatus;
 import accordion_symphonic.ticketing.order.PaymentMethod;
 import accordion_symphonic.ticketing.payment.service.PaymentCompletionService;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -140,10 +139,10 @@ public class VolksbankCsvConfirmService {
             Order order = lockedOrders.get(index);
 
             jdbcTemplate.update("""
-                    INSERT INTO bank_csv_payment_match
-                        (order_id, file_sha256, amount, approved_by)
-                    VALUES (?, ?, ?, ?)
-                    """,
+                            INSERT INTO bank_csv_payment_match
+                                (order_id, file_sha256, amount, approved_by)
+                            VALUES (?, ?, ?, ?)
+                            """,
                     order.getId(),
                     currentPreview.fileSha256(),
                     item.amount(),

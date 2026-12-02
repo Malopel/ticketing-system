@@ -3,21 +3,13 @@ import './styles/CheckoutPage.css'
 import {useEffect, useState} from 'react';
 import {Link, useNavigate, useParams} from 'react-router-dom';
 
-import {
-    getConcertById,
-    type Concert,
-} from '../api/concertApi.ts';
+import {type Concert, getConcertById,} from '../api/concertApi.ts';
 
-import {
-    getTicketCategories,
-    type TicketCategory,
-} from '../api/ticketCategoryApi.ts';
+import {getTicketCategories, type TicketCategory,} from '../api/ticketCategoryApi.ts';
 
-import CustomerDetailsForm
-    from '../components/checkout/CustomerDetailsForm.tsx';
+import CustomerDetailsForm from '../components/checkout/CustomerDetailsForm.tsx';
 
-import OrderSummary
-    from '../components/checkout/OrderSummary.tsx';
+import OrderSummary from '../components/checkout/OrderSummary.tsx';
 
 import {createOrder} from '../api/orderApi.ts';
 

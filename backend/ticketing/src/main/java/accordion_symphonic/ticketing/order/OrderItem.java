@@ -27,7 +27,8 @@ public class OrderItem {
     @Column(nullable = false)
     private BigDecimal unitPrice;
 
-    protected OrderItem() { }
+    protected OrderItem() {
+    }
 
     public OrderItem(TicketCategory ticketCategory, int quantity, BigDecimal unitPrice) {
         this.ticketCategory = ticketCategory;

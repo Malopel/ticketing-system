@@ -20,12 +20,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
-public class LegacyTicketPdfRenderer implements TicketPdfRenderer{
-
-    private final QrCodeService qrCodeService;
+public class LegacyTicketPdfRenderer implements TicketPdfRenderer {
 
     private static final DateTimeFormatter DATE_TIME_FORMATTER =
             DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm 'Uhr'");
+    private final QrCodeService qrCodeService;
 
     public LegacyTicketPdfRenderer(QrCodeService qrCodeService) {
         this.qrCodeService = qrCodeService;

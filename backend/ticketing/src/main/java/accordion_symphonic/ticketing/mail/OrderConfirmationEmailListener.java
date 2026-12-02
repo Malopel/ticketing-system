@@ -3,11 +3,8 @@ package accordion_symphonic.ticketing.mail;
 
 import accordion_symphonic.ticketing.bank.BankTransferStartedEvent;
 import accordion_symphonic.ticketing.bank.dto.BankTransferProperties;
-
 import jakarta.mail.internet.MimeMessage;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -60,35 +57,35 @@ public class OrderConfirmationEmailListener {
 
             String body = """
                     Hallo,
-
+                    
                     vielen Dank für deine Bestellung!
-
+                    
                     Wir haben deine Bestellung erfolgreich erhalten.
                     Sobald der Zahlungseingang bestätigt wurde,
                     erhältst du deine Tickets per E-Mail.
-
+                    
                     DEINE BESTELLUNG
-
+                    
                     Konzert: %s
                     Bestellnummer: %s
                     Gesamtbetrag: %s
-
+                    
                     ZAHLUNGSINFORMATIONEN
-
+                    
                     Empfänger: %s
                     IBAN: %s
                     Verwendungszweck: %s
                     Zahlungsfrist: %s
-
+                    
                     Bitte verwende den angegebenen
                     Verwendungszweck unverändert und nutze bitte Echtzeitüberweisung.
-
+                    
                     Wir freuen uns bereits heute auf einen
                     tollen Konzertabend mit dir!
-
+                    
                     Musikalische Grüße
                     Dein ReiMa Konzertorchester
-
+                    
                     Hinweis: Die Zahlung ist noch ausstehend.
                     Die Tickets folgen nach bestätigtem
                     Zahlungseingang.

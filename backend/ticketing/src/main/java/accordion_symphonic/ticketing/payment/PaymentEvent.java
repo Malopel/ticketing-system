@@ -40,7 +40,8 @@ public class PaymentEvent {
     @Column(name = "processed_at", nullable = false)
     private LocalDateTime processedAt;
 
-    protected PaymentEvent() { }
+    protected PaymentEvent() {
+    }
 
     public PaymentEvent(
             String eventId,

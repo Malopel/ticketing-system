@@ -50,5 +50,6 @@ public class OrderAccessTokenService {
         }
     }
 
-    public record GeneratedOrderAccessToken(String token, String tokenHash) { }
+    public record GeneratedOrderAccessToken(String token, String tokenHash) {
+    }
 }

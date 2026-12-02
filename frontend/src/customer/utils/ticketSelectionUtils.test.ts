@@ -1,10 +1,8 @@
 import {describe, expect, it} from 'vitest';
 
-import type {TicketCategory}
-    from '../api/ticketCategoryApi.ts';
+import type {TicketCategory} from '../api/ticketCategoryApi.ts';
 
-import {clampQuantitiesToAvailability}
-    from './ticketSelectionUtils.ts';
+import {clampQuantitiesToAvailability} from './ticketSelectionUtils.ts';
 
 describe('clampQuantitiesToAvailability', () => {
     const categories: TicketCategory[] = [

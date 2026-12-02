@@ -1,4 +1,3 @@
-
 package accordion_symphonic.ticketing.bank.csv;
 
 import accordion_symphonic.ticketing.bank.dto.BankTransferProperties;
@@ -7,7 +6,6 @@ import accordion_symphonic.ticketing.order.Order;
 import accordion_symphonic.ticketing.order.OrderRepository;
 import accordion_symphonic.ticketing.order.OrderStatus;
 import accordion_symphonic.ticketing.order.PaymentMethod;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -190,7 +188,6 @@ public class VolksbankCsvPreviewService {
                 message
         );
     }
-
 
 
     private String sha256(byte[] bytes) {
