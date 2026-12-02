@@ -3,18 +3,9 @@ import './styles/ConcertPage.css'
 import {useEffect, useState} from 'react';
 import {Link, useParams} from 'react-router-dom';
 
-import {
-    getConcertById,
-    type Concert
-} from '../api/concertApi.ts';
-import {
-    getTicketCategories,
-    type TicketCategory,
-} from '../api/ticketCategoryApi.ts';
-import {
-    getShopConfig,
-    type ShopConfig,
-} from '../api/shopConfigApi.ts';
+import {type Concert, getConcertById} from '../api/concertApi.ts';
+import {getTicketCategories, type TicketCategory,} from '../api/ticketCategoryApi.ts';
+import {getShopConfig, type ShopConfig,} from '../api/shopConfigApi.ts';
 
 import TicketSelection from '../components/TicketSelection.tsx';
 

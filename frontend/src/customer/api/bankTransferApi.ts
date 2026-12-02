@@ -1,6 +1,5 @@
 import {throwApiError} from './apiError.ts';
-import type {BankTransferInstructions} from
-        '../components/BankTransferInstructions.tsx';
+import type {BankTransferInstructions} from '../components/BankTransferInstructions.tsx';
 
 export async function startBankTransfer(
     concertId: number,

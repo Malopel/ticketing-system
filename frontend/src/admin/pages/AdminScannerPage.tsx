@@ -1,13 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-    BrowserQRCodeReader,
-    type IScannerControls,
-} from '@zxing/browser';
-import {
-    type TicketResponse,
-    markTicketAsUsed,
-    validateTicket,
-} from '../api/ticketValidationApi';
+import {useEffect, useRef, useState} from 'react';
+import {BrowserQRCodeReader, type IScannerControls,} from '@zxing/browser';
+import {markTicketAsUsed, type TicketResponse, validateTicket,} from '../api/ticketValidationApi';
 
 export function AdminScannerPage() {
     const [concertId, setConcertId] = useState('');
@@ -224,7 +217,6 @@ export function AdminScannerPage() {
         </div>
     );
 }
-
 
 
 export default AdminScannerPage;

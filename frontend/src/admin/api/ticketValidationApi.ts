@@ -1,4 +1,4 @@
-import { adminApiClient } from './adminApiClient';
+import {adminApiClient} from './adminApiClient';
 
 export interface TicketResponse {
     id: number;

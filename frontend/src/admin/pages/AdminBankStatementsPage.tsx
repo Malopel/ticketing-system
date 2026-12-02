@@ -1,18 +1,15 @@
 import './styles/AdminBankStatementsPage.css';
 
-import {useState, type FormEvent} from 'react';
+import {type FormEvent, useState} from 'react';
 
 import {
-    importCamtStatement,
-    type CamtImportResult,
     type CamtImportItemStatus,
-} from '../api/adminBankStatementApi';
-
-import {
-    previewVolksbankCsv,
-    type CsvPreviewResult,
+    type CamtImportResult,
     confirmVolksbankCsv,
     type CsvConfirmResult,
+    type CsvPreviewResult,
+    importCamtStatement,
+    previewVolksbankCsv,
 } from '../api/adminBankStatementApi';
 
 const STATUS_LABELS: Record<CamtImportItemStatus, string> = {
@@ -438,30 +435,30 @@ function AdminBankStatementsPage() {
                         <div className="admin-bank-table-wrapper">
                             <table className="admin-bank-table">
                                 <thead>
-                                    <tr>
-                                        <th>Bestellung</th>
-                                        <th>Bankreferenz</th>
-                                        <th>Betrag</th>
-                                        <th>Ergebnis</th>
-                                    </tr>
+                                <tr>
+                                    <th>Bestellung</th>
+                                    <th>Bankreferenz</th>
+                                    <th>Betrag</th>
+                                    <th>Ergebnis</th>
+                                </tr>
                                 </thead>
 
                                 <tbody>
-                                    {result.items.map((item, index) => (
-                                        <tr key={`${item.bankReference ?? 'entry'}-${index}`}>
-                                            <td>
-                                                {item.orderReference ?? '—'}
-                                            </td>
+                                {result.items.map((item, index) => (
+                                    <tr key={`${item.bankReference ?? 'entry'}-${index}`}>
+                                        <td>
+                                            {item.orderReference ?? '—'}
+                                        </td>
 
-                                            <td>
-                                                {item.bankReference ?? '—'}
-                                            </td>
+                                        <td>
+                                            {item.bankReference ?? '—'}
+                                        </td>
 
-                                            <td>
-                                                {currencyFormatter.format(item.amount)}
-                                            </td>
+                                        <td>
+                                            {currencyFormatter.format(item.amount)}
+                                        </td>
 
-                                            <td>
+                                        <td>
                                                 <span
                                                     className={
                                                         item.status === 'PAID'
@@ -472,10 +469,10 @@ function AdminBankStatementsPage() {
                                                     {STATUS_LABELS[item.status] ?? item.status}
                                                 </span>
 
-                                                <small>{item.message}</small>
-                                            </td>
-                                        </tr>
-                                    ))}
+                                            <small>{item.message}</small>
+                                        </td>
+                                    </tr>
+                                ))}
                                 </tbody>
                             </table>
                         </div>

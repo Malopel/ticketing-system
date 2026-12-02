@@ -2,14 +2,13 @@ package accordion_symphonic.ticketing.payment;
 
 import accordion_symphonic.ticketing.concert.Concert;
 import accordion_symphonic.ticketing.order.Order;
-import accordion_symphonic.ticketing.order.PaymentMethod;
-import accordion_symphonic.ticketing.order.dto.OrderPaidEvent;
 import accordion_symphonic.ticketing.order.OrderRepository;
 import accordion_symphonic.ticketing.order.OrderStatus;
+import accordion_symphonic.ticketing.order.PaymentMethod;
+import accordion_symphonic.ticketing.order.dto.OrderPaidEvent;
 import accordion_symphonic.ticketing.payment.exception.OrderCannotBePaidException;
 import accordion_symphonic.ticketing.payment.service.PaymentCompletionService;
 import accordion_symphonic.ticketing.ticket.service.TicketCreationService;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

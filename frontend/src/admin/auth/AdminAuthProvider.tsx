@@ -1,11 +1,6 @@
-import {
-    type ReactNode,
-    useState,
-} from 'react';
+import {type ReactNode, useState,} from 'react';
 
-import {
-    AdminAuthContext,
-} from './adminAuthContext.ts';
+import {AdminAuthContext,} from './adminAuthContext.ts';
 
 import {adminApiClient} from '../api/adminApiClient';
 import {checkAdminAuthentication} from '../api/adminAuthApi';

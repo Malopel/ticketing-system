@@ -1,12 +1,6 @@
-import {
-    type FormEvent,
-    useState,
-} from 'react';
+import {type FormEvent, useState,} from 'react';
 
-import {
-    useLocation,
-    useNavigate,
-} from 'react-router-dom';
+import {useLocation, useNavigate,} from 'react-router-dom';
 
 import {AdminApiError} from '../api/adminApiClient';
 import {useAdminAuth} from '../auth/adminAuthContext';

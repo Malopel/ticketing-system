@@ -5,7 +5,6 @@ import accordion_symphonic.ticketing.ticketcategory.dto.TicketCategoryRequest;
 import accordion_symphonic.ticketing.ticketcategory.dto.TicketCategoryResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

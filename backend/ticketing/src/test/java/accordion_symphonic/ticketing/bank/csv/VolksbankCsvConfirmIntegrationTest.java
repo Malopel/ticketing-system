@@ -3,15 +3,10 @@ package accordion_symphonic.ticketing.bank.csv;
 import accordion_symphonic.ticketing.concert.Concert;
 import accordion_symphonic.ticketing.concert.ConcertRepository;
 import accordion_symphonic.ticketing.mail.TicketEmailService;
-import accordion_symphonic.ticketing.order.Order;
-import accordion_symphonic.ticketing.order.OrderItem;
-import accordion_symphonic.ticketing.order.OrderRepository;
-import accordion_symphonic.ticketing.order.OrderStatus;
-import accordion_symphonic.ticketing.order.PaymentMethod;
+import accordion_symphonic.ticketing.order.*;
 import accordion_symphonic.ticketing.ticket.TicketRepository;
 import accordion_symphonic.ticketing.ticketcategory.TicketCategory;
 import accordion_symphonic.ticketing.ticketcategory.TicketCategoryRepository;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,9 +35,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 /**
  * Prüft den echten CSV-Vorschau- und Verbuchungsweg mit PostgreSQL.
@@ -96,6 +89,28 @@ class VolksbankCsvConfirmIntegrationTest {
 
     @MockitoBean
     private TicketEmailService ticketEmailService;
+
+    private static byte[] csv(String... rows) {
+        return ("IBAN Auftragskonto;Buchungstag;Betrag;Waehrung;Verwendungszweck\n"
+                + String.join("\n", rows) + "\n")
+                .getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static String row(String iban, String amount, String currency, String purpose) {
+        return Stream.of(
+                        iban, LocalDate.now().format(DATE_FORMAT), amount, currency, purpose
+                )
+                .map(VolksbankCsvConfirmIntegrationTest::csvEscape)
+                .collect(Collectors.joining(";"));
+    }
+
+    private static String csvEscape(String value) {
+        return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
+
+    private static String german(BigDecimal amount) {
+        return amount.setScale(2).toPlainString().replace('.', ',');
+    }
 
     @Test
     void validCsvPaymentCreatesTicketsOnceAndStoresAuditEntry() {
@@ -354,27 +369,5 @@ class VolksbankCsvConfirmIntegrationTest {
                 Integer.class, order.getId()
         );
         return count == null ? 0 : count;
-    }
-
-    private static byte[] csv(String... rows) {
-        return ("IBAN Auftragskonto;Buchungstag;Betrag;Waehrung;Verwendungszweck\n"
-                + String.join("\n", rows) + "\n")
-                .getBytes(StandardCharsets.UTF_8);
-    }
-
-    private static String row(String iban, String amount, String currency, String purpose) {
-        return Stream.of(
-                        iban, LocalDate.now().format(DATE_FORMAT), amount, currency, purpose
-                )
-                .map(VolksbankCsvConfirmIntegrationTest::csvEscape)
-                .collect(Collectors.joining(";"));
-    }
-
-    private static String csvEscape(String value) {
-        return "\"" + value.replace("\"", "\"\"") + "\"";
-    }
-
-    private static String german(BigDecimal amount) {
-        return amount.setScale(2).toPlainString().replace('.', ',');
     }
 }

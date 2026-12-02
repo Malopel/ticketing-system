@@ -2,15 +2,11 @@ import './styles/PaymentSection.css'
 
 import {useState} from 'react';
 
-import {
-    cancelOrder as cancelOrderRequest,
-    type OrderResponse
-} from '../../api/orderApi.ts';
+import {cancelOrder as cancelOrderRequest, type OrderResponse} from '../../api/orderApi.ts';
 
 import {startBankTransfer} from '../../api/bankTransferApi.ts';
 
-import type {BankTransferInstructions} from
-        '../BankTransferInstructions.tsx';
+import type {BankTransferInstructions} from '../BankTransferInstructions.tsx';
 
 type PaymentSectionProps = {
     order: OrderResponse;

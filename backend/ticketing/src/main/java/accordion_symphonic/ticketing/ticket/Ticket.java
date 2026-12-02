@@ -31,7 +31,8 @@ public class Ticket {
     @Column(nullable = false)
     private TicketStatus status;
 
-    protected Ticket() { }
+    protected Ticket() {
+    }
 
     public Ticket(Order order, TicketCategory ticketCategory) {
         this.order = order;
@@ -41,7 +42,7 @@ public class Ticket {
     }
 
     public void useTicket() {
-        if(this.status != TicketStatus.VALID) {
+        if (this.status != TicketStatus.VALID) {
             throw new TicketIsNotValidException(qrToken);
         }
 

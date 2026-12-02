@@ -7,4 +7,5 @@ import java.util.List;
 public record TicketOrderData(
         Order order,
         List<TicketResponse> tickets
-) {}
+) {
+}

@@ -14,6 +14,7 @@ public class TicketAvailabilityService {
     public TicketAvailabilityService(OrderItemRepository orderItemRepository) {
         this.orderItemRepository = orderItemRepository;
     }
+
     public int getAvailableTickets(Long ticketCategoryId, int capacity) {
         int blockingTickets = orderItemRepository.countBlockingTicketsByTicketCategoryId(
                 ticketCategoryId,

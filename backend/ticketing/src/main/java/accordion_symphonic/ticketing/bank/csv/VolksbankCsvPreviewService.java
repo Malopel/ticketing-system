@@ -1,4 +1,3 @@
-
 package accordion_symphonic.ticketing.bank.csv;
 
 import accordion_symphonic.ticketing.bank.dto.BankTransferProperties;
@@ -7,78 +6,33 @@ import accordion_symphonic.ticketing.order.Order;
 import accordion_symphonic.ticketing.order.OrderRepository;
 import accordion_symphonic.ticketing.order.OrderStatus;
 import accordion_symphonic.ticketing.order.PaymentMethod;
-
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVParser;
-import org.apache.commons.csv.CSVRecord;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
-import java.io.StringReader;
-import java.math.BigDecimal;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static accordion_symphonic.ticketing.bank.csv.CsvPreviewResult.Status.*;
 
 @Service
 public class VolksbankCsvPreviewService {
 
-    private static final Pattern ORDER_REFERENCE =
-            Pattern.compile(
-                    "(?<![A-Z0-9])AS-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}(?![A-Z0-9])"
-            );
-
-    private static final Pattern GERMAN_AMOUNT =
-            Pattern.compile(
-                    "[+-]?(?:\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:,\\d{1,2})?"
-            );
-
-    private static final DateTimeFormatter DATE_FORMAT =
-            DateTimeFormatter.ofPattern("dd.MM.uuuu");
-
-    private static final List<String> REQUIRED_COLUMNS = List.of(
-            "IBAN Auftragskonto",
-            "Buchungstag",
-            "Betrag",
-            "Waehrung",
-            "Verwendungszweck"
-    );
-
     private final OrderRepository orderRepository;
     private final BankTransferProperties bankProperties;
 
+    private final VolksbankCsvParser csvParser;
+
     public VolksbankCsvPreviewService(
             OrderRepository orderRepository,
-            BankTransferProperties bankProperties
+            BankTransferProperties bankProperties,
+            VolksbankCsvParser csvParser
     ) {
         this.orderRepository = orderRepository;
         this.bankProperties = bankProperties;
+        this.csvParser = csvParser;
     }
-
-    private record BankRow(
-            long rowNumber,
-            LocalDate bookingDate,
-            BigDecimal amount,
-            String currency,
-            List<String> references
-    ) {}
 
     @Transactional(readOnly = true)
     public CsvPreviewResult preview(byte[] bytes) {
@@ -89,13 +43,13 @@ public class VolksbankCsvPreviewService {
             );
         }
 
-        List<BankRow> rows = parseCsv(bytes);
+        List<BankTransactionRow> rows = csvParser.parse(bytes);
 
         // Mehrere Buchungen mit derselben Bestellnummer
         // dürfen nicht automatisch freigegeben werden.
         Map<String, Integer> referenceCounts = new HashMap<>();
 
-        for (BankRow row : rows) {
+        for (BankTransactionRow row : rows) {
             for (String reference : row.references()) {
                 referenceCounts.merge(reference, 1, Integer::sum);
             }
@@ -104,7 +58,7 @@ public class VolksbankCsvPreviewService {
         List<CsvPreviewResult.Item> items = new ArrayList<>();
         int ignored = 0;
 
-        for (BankRow row : rows) {
+        for (BankTransactionRow row : rows) {
             if (row.references().isEmpty()) {
                 ignored++;
                 continue;
@@ -127,91 +81,8 @@ public class VolksbankCsvPreviewService {
         );
     }
 
-    private List<BankRow> parseCsv(byte[] bytes) {
-        String content = decode(bytes);
-
-        if (content.startsWith("\uFEFF")) {
-            content = content.substring(1);
-        }
-
-        CSVFormat format = CSVFormat.DEFAULT.builder()
-                .setDelimiter(';')
-                .setQuote('"')
-                .setIgnoreSurroundingSpaces(true)
-                .setIgnoreEmptyLines(true)
-                .setHeader()
-                .setSkipHeaderRecord(true)
-                .get();
-
-        try (CSVParser parser =
-                     format.parse(new StringReader(content))) {
-
-            for (String column : REQUIRED_COLUMNS) {
-                if (!parser.getHeaderMap().containsKey(column)) {
-                    throw new IllegalArgumentException(
-                            "CSV-Spalte fehlt: " + column
-                    );
-                }
-            }
-
-            List<BankRow> rows = new ArrayList<>();
-
-            for (CSVRecord record : parser) {
-                if (rows.size() >= 5000) {
-                    throw new IllegalArgumentException(
-                            "CSV enthält zu viele Buchungen."
-                    );
-                }
-
-                try {
-                    String expectedIban =
-                            normalizeIban(bankProperties.iban());
-
-                    String actualIban = normalizeIban(
-                            record.get("IBAN Auftragskonto")
-                    );
-
-                    if (!expectedIban.equals(actualIban)) {
-                        throw new IllegalArgumentException(
-                                "Der Export gehört nicht zum konfigurierten Vereinskonto."
-                        );
-                    }
-
-                    rows.add(new BankRow(
-                            record.getRecordNumber() + 1,
-                            LocalDate.parse(
-                                    record.get("Buchungstag").trim(),
-                                    DATE_FORMAT
-                            ),
-                            parseAmount(record.get("Betrag")),
-                            record.get("Waehrung").trim(),
-                            extractReferences(
-                                    record.get("Verwendungszweck")
-                            )
-                    ));
-
-                } catch (RuntimeException exception) {
-                    throw new IllegalArgumentException(
-                            "CSV-Datensatz " +
-                                    record.getRecordNumber() +
-                                    " konnte nicht geprüft werden.",
-                            exception
-                    );
-                }
-            }
-
-            return rows;
-
-        } catch (IOException exception) {
-            throw new IllegalArgumentException(
-                    "CSV-Datei konnte nicht gelesen werden.",
-                    exception
-            );
-        }
-    }
-
     private CsvPreviewResult.Item checkRow(
-            BankRow row,
+            BankTransactionRow row,
             Map<String, Integer> referenceCounts
     ) {
         if (row.references().size() != 1) {
@@ -303,7 +174,7 @@ public class VolksbankCsvPreviewService {
     }
 
     private CsvPreviewResult.Item item(
-            BankRow row,
+            BankTransactionRow row,
             String reference,
             CsvPreviewResult.Status status,
             String message
@@ -318,61 +189,6 @@ public class VolksbankCsvPreviewService {
         );
     }
 
-    private List<String> extractReferences(String purpose) {
-        if (purpose == null) {
-            return List.of();
-        }
-
-        Matcher matcher = ORDER_REFERENCE.matcher(
-                purpose.toUpperCase(Locale.ROOT)
-        );
-
-        Set<String> references = new LinkedHashSet<>();
-
-        while (matcher.find()) {
-            references.add(matcher.group());
-        }
-
-        return List.copyOf(references);
-    }
-
-    private BigDecimal parseAmount(String value) {
-        String cleaned = value.trim()
-                .replace("\u00A0", "")
-                .replace(" ", "");
-
-        if (!GERMAN_AMOUNT.matcher(cleaned).matches()) {
-            throw new IllegalArgumentException(
-                    "Ungültiges deutsches Betragsformat."
-            );
-        }
-
-        return new BigDecimal(
-                cleaned.replace(".", "").replace(",", ".")
-        );
-    }
-
-    private String normalizeIban(String value) {
-        return value.replaceAll("\\s+", "")
-                .toUpperCase(Locale.ROOT);
-    }
-
-    private String decode(byte[] bytes) {
-        try {
-            return StandardCharsets.UTF_8.newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(bytes))
-                    .toString();
-
-        } catch (CharacterCodingException exception) {
-            // Häufig bei deutschen Bank-CSV-Exporten
-            return new String(
-                    bytes,
-                    Charset.forName("windows-1252")
-            );
-        }
-    }
 
     private String sha256(byte[] bytes) {
         try {

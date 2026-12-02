@@ -1,15 +1,16 @@
 package accordion_symphonic.ticketing.order.service;
 
-import accordion_symphonic.ticketing.concert.exception.ConcertNotFoundException;
 import accordion_symphonic.ticketing.concert.ConcertRepository;
+import accordion_symphonic.ticketing.concert.exception.ConcertNotFoundException;
 import accordion_symphonic.ticketing.order.Order;
 import accordion_symphonic.ticketing.order.OrderRepository;
 import accordion_symphonic.ticketing.order.OrderStatus;
 import accordion_symphonic.ticketing.order.dto.OrderResponse;
-import accordion_symphonic.ticketing.order.exception.*;
+import accordion_symphonic.ticketing.order.exception.OrderCannotBeCancelledException;
+import accordion_symphonic.ticketing.order.exception.OrderNotFoundException;
 import org.springframework.http.HttpStatus;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -97,7 +98,7 @@ public class CustomerOrderService {
     private void expireOrderIfNeeded(Order order) {
         if (
                 order.shouldExpire() ||
-                order.shouldExpirePayment()
+                        order.shouldExpirePayment()
         ) {
             order.expire();
         }

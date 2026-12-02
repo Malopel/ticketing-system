@@ -1,13 +1,6 @@
-import {
-    useCallback,
-    useEffect,
-    useState,
-} from 'react';
+import {useCallback, useEffect, useState,} from 'react';
 
-import {
-    getAdminTicketCategories,
-    type AdminTicketCategory,
-} from '../api/adminTicketCategoryApi';
+import {type AdminTicketCategory, getAdminTicketCategories,} from '../api/adminTicketCategoryApi';
 
 export function useAdminTicketCategories(
     concertId: number | null,

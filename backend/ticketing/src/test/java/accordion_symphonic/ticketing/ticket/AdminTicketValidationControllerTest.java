@@ -1,8 +1,8 @@
 package accordion_symphonic.ticketing.ticket;
 
 import accordion_symphonic.ticketing.concert.Concert;
-import accordion_symphonic.ticketing.security.SecurityConfig;
 import accordion_symphonic.ticketing.order.Order;
+import accordion_symphonic.ticketing.security.SecurityConfig;
 import accordion_symphonic.ticketing.ticket.dto.TicketResponse;
 import accordion_symphonic.ticketing.ticket.exception.TicketExceptionHandler;
 import accordion_symphonic.ticketing.ticket.exception.TicketIsNotValidException;
@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -23,17 +24,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Base64;
 
-import org.springframework.http.MediaType;
-
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(controllers = AdminTicketValidationController.class)
 @Import({

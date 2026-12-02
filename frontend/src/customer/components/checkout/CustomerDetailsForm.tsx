@@ -1,4 +1,4 @@
-import {useRef, useState, type FormEvent} from 'react';
+import {type FormEvent, useRef, useState} from 'react';
 
 type CustomerDetailsFormProps = {
     onSubmit: (customerEmail: string) => Promise<void>;

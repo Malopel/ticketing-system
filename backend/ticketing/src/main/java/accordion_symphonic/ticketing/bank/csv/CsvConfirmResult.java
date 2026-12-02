@@ -5,4 +5,5 @@ import java.util.List;
 public record CsvConfirmResult(
         int paid,
         List<String> orderReferences
-) {}
+) {
+}

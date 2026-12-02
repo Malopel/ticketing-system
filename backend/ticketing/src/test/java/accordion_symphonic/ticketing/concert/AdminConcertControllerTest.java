@@ -50,13 +50,13 @@ class AdminConcertControllerTest {
                                 )
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
-                                {
-                                  "title": "",
-                                  "description": "Test",
-                                  "startTime": "2020-01-01T20:00:00",
-                                  "location": "Karlsruhe"
-                                }
-                                """)
+                                        {
+                                          "title": "",
+                                          "description": "Test",
+                                          "startTime": "2020-01-01T20:00:00",
+                                          "location": "Karlsruhe"
+                                        }
+                                        """)
                 )
                 .andExpect(status().isBadRequest())
                 .andExpect(

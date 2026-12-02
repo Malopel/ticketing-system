@@ -1,12 +1,6 @@
-import {
-    type FormEvent,
-    useState,
-} from 'react';
+import {type FormEvent, useState,} from 'react';
 
-import {
-    type AdminConcert,
-    updateAdminConcert,
-} from '../api/adminConcertApi';
+import {type AdminConcert, updateAdminConcert,} from '../api/adminConcertApi';
 
 type UpdateConcertFormProps = {
     concert: AdminConcert,

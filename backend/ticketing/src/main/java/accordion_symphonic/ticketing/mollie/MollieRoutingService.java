@@ -114,15 +114,18 @@ public class MollieRoutingService {
             Amount amount,
             Destination destination,
             String description
-    ) {}
+    ) {
+    }
 
     private record Amount(
             String currency,
             String value
-    ) {}
+    ) {
+    }
 
     private record Destination(
             String type,
             String organizationId
-    ) {}
+    ) {
+    }
 }

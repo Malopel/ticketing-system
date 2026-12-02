@@ -36,7 +36,8 @@ public class Concert {
     )
     private String ticketTemplateFile;
 
-    protected Concert() {}
+    protected Concert() {
+    }
 
     public Concert(String title, String description, LocalDateTime startTime, String location) {
         this.title = title;
@@ -72,8 +73,7 @@ public class Concert {
         if (status == ConcertStatus.ARCHIVED) return;
 
         if ((status != ConcertStatus.PUBLISHED) &&
-                (status != ConcertStatus.CANCELLED))
-        {
+                (status != ConcertStatus.CANCELLED)) {
             throw new ConcertCannotBeArchivedException(this.id);
         }
 

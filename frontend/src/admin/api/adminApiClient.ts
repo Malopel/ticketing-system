@@ -3,7 +3,7 @@ export type AdminCredentials = {
     password: string;
 }
 
-export class AdminApiError extends Error{
+export class AdminApiError extends Error {
     readonly status: number;
 
     constructor(

@@ -3,11 +3,10 @@ package accordion_symphonic.ticketing.ticket.web;
 import accordion_symphonic.ticketing.ticket.dto.TicketResponse;
 import accordion_symphonic.ticketing.ticket.service.QrCodeService;
 import accordion_symphonic.ticketing.ticket.service.TicketValidationService;
-import org.springframework.web.bind.annotation.*;
-
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.concurrent.TimeUnit;
 

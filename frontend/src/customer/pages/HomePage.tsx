@@ -1,7 +1,7 @@
 import './styles/HomePage.css'
 
-import { useEffect, useState } from 'react';
-import { getConcerts, type Concert } from '../api/concertApi.ts';
+import {useEffect, useState} from 'react';
+import {type Concert, getConcerts} from '../api/concertApi.ts';
 import ConcertCard from '../components/ConcertCard.tsx';
 
 function HomePage() {

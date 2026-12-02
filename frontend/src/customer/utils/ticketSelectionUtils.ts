@@ -3,7 +3,7 @@ import type {TicketCategory} from "../api/ticketCategoryApi.ts";
 export function clampQuantitiesToAvailability(
     storedQuantities: Record<number, number>,
     ticketCategories: TicketCategory[]
-): Record<number,number> {
+): Record<number, number> {
     return Object.fromEntries(
         ticketCategories.map((category) => {
             const storedQuantity =

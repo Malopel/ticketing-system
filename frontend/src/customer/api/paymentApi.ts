@@ -1,4 +1,4 @@
-import type { OrderResponse } from './orderApi.ts';
+import type {OrderResponse} from './orderApi.ts';
 import {throwApiError} from './apiError.ts';
 
 export type PaymentSession = {

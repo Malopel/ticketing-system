@@ -1,6 +1,7 @@
 package accordion_symphonic.ticketing.order;
 
 import accordion_symphonic.ticketing.common.ErrorCode;
+import accordion_symphonic.ticketing.concert.ConcertStatus;
 import accordion_symphonic.ticketing.order.dto.CreatedOrderResponse;
 import accordion_symphonic.ticketing.order.dto.OrderRequest;
 import accordion_symphonic.ticketing.order.dto.OrderResponse;
@@ -12,31 +13,26 @@ import accordion_symphonic.ticketing.order.service.CustomerOrderService;
 import accordion_symphonic.ticketing.order.service.OrderCreationService;
 import accordion_symphonic.ticketing.order.web.OrderController;
 import accordion_symphonic.ticketing.security.SecurityConfig;
-import accordion_symphonic.ticketing.concert.ConcertStatus;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-import org.mockito.ArgumentCaptor;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @WebMvcTest(controllers = OrderController.class)
 @Import({
@@ -194,16 +190,16 @@ class OrderControllerSecurityTest {
         mockMvc.perform(MockMvcRequestBuilders.post("/api/concerts/{concertId}/orders", CONCERT_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                            {
-                              "customerEmail": "kunde@example.com",
-                              "items": [
                                 {
-                                  "ticketCategoryId": 7,
-                                  "quantity": 2
+                                  "customerEmail": "kunde@example.com",
+                                  "items": [
+                                    {
+                                      "ticketCategoryId": 7,
+                                      "quantity": 2
+                                    }
+                                  ]
                                 }
-                              ]
-                            }
-                            """))
+                                """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.order.id").value(ORDER_ID))
                 .andExpect(jsonPath("$.order.customerEmail").value("kunde@example.com"))
@@ -231,16 +227,16 @@ class OrderControllerSecurityTest {
         mockMvc.perform(post("/api/concerts/{concertId}/orders", CONCERT_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                        {
-                          "customerEmail": "keine-email",
-                          "items": [
-                            {
-                              "ticketCategoryId": 7,
-                              "quantity": 2
-                            }
-                          ]
-                        }
-                        """))
+                                {
+                                  "customerEmail": "keine-email",
+                                  "items": [
+                                    {
+                                      "ticketCategoryId": 7,
+                                      "quantity": 2
+                                    }
+                                  ]
+                                }
+                                """))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(customerOrderService);
@@ -251,11 +247,11 @@ class OrderControllerSecurityTest {
         mockMvc.perform(post("/api/concerts/{concertId}/orders", CONCERT_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                        {
-                          "customerEmail": "kunde@example.com",
-                          "items": []
-                        }
-                        """))
+                                {
+                                  "customerEmail": "kunde@example.com",
+                                  "items": []
+                                }
+                                """))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(customerOrderService);
@@ -266,16 +262,16 @@ class OrderControllerSecurityTest {
         mockMvc.perform(post("/api/concerts/{concertId}/orders", CONCERT_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                        {
-                          "customerEmail": "kunde@example.com",
-                          "items": [
-                            {
-                              "ticketCategoryId": 7,
-                              "quantity": 0
-                            }
-                          ]
-                        }
-                        """))
+                                {
+                                  "customerEmail": "kunde@example.com",
+                                  "items": [
+                                    {
+                                      "ticketCategoryId": 7,
+                                      "quantity": 0
+                                    }
+                                  ]
+                                }
+                                """))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(customerOrderService);
@@ -289,20 +285,20 @@ class OrderControllerSecurityTest {
         mockMvc.perform(post("/api/concerts/{concertId}/orders", CONCERT_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                        {
-                          "customerEmail": "kunde@example.com",
-                          "items": [
-                            {
-                              "ticketCategoryId": 7,
-                              "quantity": 6
-                            },
-                            {
-                              "ticketCategoryId": 8,
-                              "quantity": 5
-                            }
-                          ]
-                        }
-                        """))
+                                {
+                                  "customerEmail": "kunde@example.com",
+                                  "items": [
+                                    {
+                                      "ticketCategoryId": 7,
+                                      "quantity": 6
+                                    },
+                                    {
+                                      "ticketCategoryId": 8,
+                                      "quantity": 5
+                                    }
+                                  ]
+                                }
+                                """))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(ErrorCode.TOO_MANY_TICKETS_IN_ORDER))
                 .andExpect(jsonPath("$.message").value(
@@ -318,20 +314,20 @@ class OrderControllerSecurityTest {
         mockMvc.perform(post("/api/concerts/{concertId}/orders", CONCERT_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                        {
-                          "customerEmail": "kunde@example.com",
-                          "items": [
-                            {
-                              "ticketCategoryId": 7,
-                              "quantity": 2
-                            },
-                            {
-                              "ticketCategoryId": 7,
-                              "quantity": 3
-                            }
-                          ]
-                        }
-                        """))
+                                {
+                                  "customerEmail": "kunde@example.com",
+                                  "items": [
+                                    {
+                                      "ticketCategoryId": 7,
+                                      "quantity": 2
+                                    },
+                                    {
+                                      "ticketCategoryId": 7,
+                                      "quantity": 3
+                                    }
+                                  ]
+                                }
+                                """))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(ErrorCode.DUPLICATE_TICKET_CATEGORY));
     }

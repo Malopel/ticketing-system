@@ -1,7 +1,4 @@
-import {
-    Route,
-    Routes,
-} from 'react-router-dom';
+import {Route, Routes,} from 'react-router-dom';
 
 import AdminAuthProvider from './auth/AdminAuthProvider';
 import RequireAdminAuth from './auth/RequireAdminAuth';
@@ -14,10 +11,8 @@ import AdminConcertsPage from './pages/AdminConcertsPage';
 import AdminConcertDetailPage from './pages/AdminConcertDetailPage';
 import AdminOrdersPage from './pages/AdminOrdersPage';
 import AdminScannerPage from './pages/AdminScannerPage';
-import AdminConcertCreatePage
-    from './pages/AdminConcertCreatePage';
-import AdminBankStatementsPage
-    from './pages/AdminBankStatementsPage';
+import AdminConcertCreatePage from './pages/AdminConcertCreatePage';
+import AdminBankStatementsPage from './pages/AdminBankStatementsPage';
 
 import './styles/AdminForms.css';
 
