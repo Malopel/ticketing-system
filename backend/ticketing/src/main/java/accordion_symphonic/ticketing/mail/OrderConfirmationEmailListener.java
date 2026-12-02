@@ -56,40 +56,41 @@ public class OrderConfirmationEmailListener {
             );
 
             String body = """
-                    Hallo,
-                    
-                    vielen Dank für deine Bestellung!
-                    
-                    Wir haben deine Bestellung erfolgreich erhalten.
-                    Sobald der Zahlungseingang bestätigt wurde,
-                    erhältst du deine Tickets per E-Mail.
-                    
-                    DEINE BESTELLUNG
-                    
-                    Konzert: %s
-                    Bestellnummer: %s
-                    Gesamtbetrag: %s
-                    
-                    ZAHLUNGSINFORMATIONEN
-                    
-                    Empfänger: %s
-                    IBAN: %s
-                    Verwendungszweck: %s
-                    Zahlungsfrist: %s
-                    
-                    Bitte verwende den angegebenen
-                    Verwendungszweck unverändert und nutze bitte Echtzeitüberweisung.
-                    
-                    Wir freuen uns bereits heute auf einen
-                    tollen Konzertabend mit dir!
-                    
-                    Musikalische Grüße
-                    Dein ReiMa Konzertorchester
-                    
-                    Hinweis: Die Zahlung ist noch ausstehend.
-                    Die Tickets folgen nach bestätigtem
-                    Zahlungseingang.
-                    """.formatted(
+                Hallo,
+
+                vielen Dank für Ihre Bestellung!
+
+                Wir haben Ihre Bestellung erhalten.
+                Sobald der Zahlungseingang bestätigt wurde,
+                erhalten Sie Ihre Tickets per E-Mail.
+
+                IHRE BESTELLUNG
+
+                Konzert: %s
+                Bestellnummer: %s
+                Gesamtbetrag: %s
+
+                ZAHLUNGSINFORMATIONEN
+
+                Empfänger: %s
+                IBAN: %s
+                Verwendungszweck: %s
+                Zahlungsfrist: %s
+
+                Bitte verwenden Sie den angegebenen
+                Verwendungszweck unverändert.
+                Nutzen Sie nach Möglichkeit eine Echtzeitüberweisung.
+
+                Wir freuen uns bereits heute auf einen
+                tollen Konzertabend mit Ihnen!
+
+                Musikalische Grüße
+                Ihr ReiMa Konzertorchester
+
+                Hinweis: Die Zahlung ist noch ausstehend.
+                Die Tickets folgen nach bestätigtem
+                Zahlungseingang.
+                """.formatted(
                     event.concertTitle(),
                     event.publicId(),
                     amount,
@@ -112,7 +113,7 @@ public class OrderConfirmationEmailListener {
             helper.setFrom(fromAddress, fromName);
             helper.setTo(event.customerEmail());
             helper.setSubject(
-                    "Deine Bestellbestätigung – " +
+                    "Ihre Bestellbestätigung – " +
                             event.publicId()
             );
             helper.setText(body, false);

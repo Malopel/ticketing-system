@@ -6,6 +6,7 @@ import accordion_symphonic.ticketing.ticket.service.TicketPdfService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
@@ -19,6 +20,7 @@ import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+@Slf4j
 @Service
 public class TicketEmailService {
 
@@ -55,11 +57,29 @@ public class TicketEmailService {
                     MediaType.APPLICATION_PDF_VALUE
             );
 
+            log.info(
+                    "Versende Ticket-E-Mail für Bestellung {} ({} Tickets, {} Bytes PDF).",
+                    order.getPublicId(),
+                    tickets.size(),
+                    ticketPdf.length
+            );
+
             mailSender.send(message);
-        } catch (MessagingException | MailException exception) {
-            throw new IllegalStateException("Ticket-E-Mail konnte nicht versendet werden.", exception);
-        } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(e);
+
+            log.info(
+                    "Ticket-E-Mail für Bestellung {} erfolgreich an SMTP übergeben.",
+                    order.getPublicId()
+            );
+
+        } catch (MessagingException
+                 | MailException
+                 | UnsupportedEncodingException exception) {
+            throw new IllegalStateException(
+                    "Ticket-E-Mail für Bestellung "
+                            + order.getPublicId()
+                            + " konnte nicht versendet werden.",
+                    exception
+            );
         }
     }
 
@@ -77,31 +97,59 @@ public class TicketEmailService {
         ));
 
         helper.setTo(order.getCustomerEmail());
-        helper.setSubject("Ihre Tickets für " + order.getConcert().getTitle());
+        helper.setSubject("Ihre Tickets für " + order.getConcert().getTitle()
+            + " - " + order.getPublicId()
+        );
         return helper;
     }
 
     private String buildText(Order order, List<TicketResponse> tickets) {
         StringBuilder text = new StringBuilder();
 
-        text.append("Vielen Dank für Ihre Bestellung.\n\n");
+        text.append("Hallo,\n\n");
+        text.append("vielen Dank für Ihre Bestellung!\n\n");
+
+        text.append("Wir haben Ihre Zahlung erhalten.\n");
 
         text.append("Ihre Tickets für ")
                 .append(order.getConcert().getTitle())
                 .append(" finden Sie im PDF-Anhang.\n\n");
 
+        text.append("IHRE BESTELLUNG\n\n");
+
+        text.append("Konzert: ")
+                .append(order.getConcert().getTitle())
+                .append("\n");
+
         text.append("Bestellnummer: ")
                 .append(order.getPublicId())
-                .append("\n\n");
+                .append("\n");
+
+        text.append("Anzahl der Tickets: ")
+                .append(tickets.size())
+                .append("\n");
+
+        text.append("Zahlungsstatus: Bezahlt\n\n");
 
         text.append("Enthaltene Tickets:\n\n");
 
         for (TicketResponse ticket : tickets) {
-            text.append("- Kategorie: ").append(ticket.ticketCategoryName()).append("\n");
+            text.append("- Kategorie: ")
+                    .append(ticket.ticketCategoryName())
+                    .append("\n");
         }
 
-        text.append("\nBitte bringen Sie das Ticket digital oder ausgedruckt zum Einlass mit.\n\n");
-        text.append("Hinweis: Im Kongresszentrum ist ausschließlich Kartenzahlung möglich.");
+        text.append("\nBitte bringen Sie Ihre Tickets digital oder ")
+                .append("ausgedruckt zum Einlass mit.\n\n");
+
+        text.append("Hinweis: Im Kongresszentrum ist ausschließlich ")
+                .append("Kartenzahlung möglich.\n\n");
+
+        text.append("Wir freuen uns auf einen tollen Konzertabend ")
+                .append("mit Ihnen!\n\n");
+
+        text.append("Musikalische Grüße\n");
+        text.append("Ihr ReiMa Konzertorchester\n");
 
         return text.toString();
     }
