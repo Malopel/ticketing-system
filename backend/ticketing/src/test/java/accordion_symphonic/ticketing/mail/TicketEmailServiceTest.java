@@ -116,7 +116,7 @@ class TicketEmailServiceTest {
         );
 
         assertEquals(
-                "Ihre Tickets für Accordion Night",
+                "Ihre Tickets für Accordion Night - AS-TEST-0001",
                 message.getSubject()
         );
 
