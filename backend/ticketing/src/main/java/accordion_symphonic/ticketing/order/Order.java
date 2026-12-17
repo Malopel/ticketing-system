@@ -22,30 +22,48 @@ public class Order {
             orphanRemoval = true
     )
     private final List<OrderItem> items = new ArrayList<>();
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "concert_id")
     private Concert concert;
+
     @Column(nullable = false)
     private String customerEmail;
+
     @Column(nullable = false, unique = true, length = 64)
     private String accessTokenHash;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OrderStatus status;
+
     @Column(nullable = false)
     private BigDecimal totalAmount;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
+
     @Column(nullable = false)
     private LocalDateTime expiresAt;
+
     private LocalDateTime paidAt;
+
     private LocalDateTime paymentExpiresAt;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "payment_method")
     private PaymentMethod paymentMethod;
+
+    @Column(name = "provider_payment_id", unique = true, length = 255)
+    private String providerPaymentId;
+
+    @Column(name = "provider_checkout_url", length = 2048)
+    private String providerCheckoutUrl;
+
     @Column(name = "public_id", nullable = false, unique = true, length = 20)
     private String publicId;
 
@@ -127,6 +145,37 @@ public class Order {
         this.status = OrderStatus.PAYMENT_PENDING;
     }
 
+    public void attachProviderPayment(
+            String providerPaymentId,
+            String providerCheckoutUrl
+    ) {
+        if (this.status != OrderStatus.PAYMENT_PENDING
+                || this.paymentMethod != PaymentMethod.MOLLIE) {
+            throw new IllegalStateException(
+                    "Order is not awaiting a Mollie payment."
+            );
+        }
+
+        if (providerPaymentId == null
+                || providerPaymentId.isBlank()
+                || providerCheckoutUrl == null
+                || providerCheckoutUrl.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Payment ID and checkout URL must not be empty."
+            );
+        }
+
+        if (this.providerPaymentId != null
+                && !this.providerPaymentId.equals(providerPaymentId)) {
+            throw new IllegalStateException(
+                    "Order already has a different provider payment."
+            );
+        }
+
+        this.providerPaymentId = providerPaymentId;
+        this.providerCheckoutUrl = providerCheckoutUrl;
+    }
+
     public void expire() {
         if (
                 this.status == OrderStatus.RESERVED ||
@@ -163,6 +212,7 @@ public class Order {
 
     public boolean shouldExpirePayment() {
         return this.status == OrderStatus.PAYMENT_PENDING
+                && this.paymentMethod != PaymentMethod.MOLLIE
                 && this.paymentExpiresAt != null
                 && this.paymentExpiresAt.isBefore(LocalDateTime.now());
     }

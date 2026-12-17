@@ -91,11 +91,35 @@ class PaymentCompletionServiceTest {
     }
 
     @Test
-    void completePaymentExpiresPaymentPendingOrderWhenPaymentExpired() {
+    void completePaymentAcceptsMolliePaymentAfterLocalDeadline() {
         Order order = createReservedOrder();
 
         order.markAsPaymentPending(
                 PaymentMethod.MOLLIE,
+                LocalDateTime.now().minusMinutes(1)
+        );
+
+        when(orderRepository.findByIdForUpdate(42L))
+                .thenReturn(Optional.of(order));
+
+        Order paidOrder =
+                paymentCompletionService.completePayment(42L);
+
+        assertEquals(OrderStatus.PAID, paidOrder.getStatus());
+
+        verify(ticketCreationService)
+                .ensureTicketsCreatedForOrder(order);
+
+        verify(eventPublisher)
+                .publishEvent(any(OrderPaidEvent.class));
+    }
+
+    @Test
+    void completePaymentRejectsExpiredBankTransfer() {
+        Order order = createReservedOrder();
+
+        order.markAsPaymentPending(
+                PaymentMethod.BANK_TRANSFER,
                 LocalDateTime.now().minusMinutes(1)
         );
 
