@@ -55,6 +55,10 @@ public class MolliePaymentProvider implements PaymentProvider {
         MolliePaymentResponse response =
                 restClient.post()
                         .uri("/payments")
+                        .header(
+                                "Idempotency-Key",
+                                "payment-" + order.getPublicId()
+                        )
                         .body(body)
                         .retrieve()
                         .body(MolliePaymentResponse.class);

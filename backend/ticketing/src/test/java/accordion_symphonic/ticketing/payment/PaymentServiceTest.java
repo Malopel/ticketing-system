@@ -11,11 +11,14 @@ import accordion_symphonic.ticketing.order.exception.OrderNotFoundException;
 import accordion_symphonic.ticketing.order.service.OrderAccessTokenService;
 import accordion_symphonic.ticketing.payment.exception.OrderCannotBePaidException;
 import accordion_symphonic.ticketing.payment.service.PaymentService;
+import accordion_symphonic.ticketing.ticketcategory.TicketCategoryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.SimpleTransactionStatus;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -35,7 +38,13 @@ class PaymentServiceTest {
     private OrderAccessTokenService orderAccessTokenService;
 
     @Mock
+    private TicketCategoryRepository ticketCategoryRepository;
+
+    @Mock
     private PaymentProvider paymentProvider;
+
+    @Mock
+    private PlatformTransactionManager transactionManager;
 
     @Mock
     private Order order;
@@ -47,11 +56,22 @@ class PaymentServiceTest {
 
     @BeforeEach
     void setUp() {
+        when(transactionManager.getTransaction(any()))
+                .thenAnswer(invocation ->
+                        new SimpleTransactionStatus()
+                );
+
         paymentService = new PaymentService(
                 orderRepository,
                 orderAccessTokenService,
+                ticketCategoryRepository,
                 paymentProvider,
-                new OrderProperties(Duration.ofMinutes(30), 10, Duration.ofMinutes(20))
+                new OrderProperties(
+                        Duration.ofMinutes(30),
+                        10,
+                        Duration.ofMinutes(20)
+                ),
+                transactionManager
         );
     }
 
@@ -110,6 +130,11 @@ class PaymentServiceTest {
         );
 
         verify(paymentProvider).createPayment(order);
+
+        verify(order).attachProviderPayment(
+                expectedSession.providerPaymentId(),
+                expectedSession.checkoutUrl()
+        );
     }
 
     @Test
@@ -281,6 +306,53 @@ class PaymentServiceTest {
                         eq(PaymentMethod.MOLLIE),
                         any()
                 );
+
+        verifyNoInteractions(paymentProvider);
+    }
+
+    @Test
+    void createPaymentReusesExistingMollieSession() {
+        when(orderRepository.findByIdAndConcertIdForUpdate(2L, 1L))
+                .thenReturn(Optional.of(order));
+
+        when(order.getAccessTokenHash())
+                .thenReturn("access-token-hash");
+
+        when(orderAccessTokenService.matches(
+                "access-token",
+                "access-token-hash"
+        )).thenReturn(true);
+
+        when(order.getStatus())
+                .thenReturn(OrderStatus.PAYMENT_PENDING);
+
+        when(order.getPaymentMethod())
+                .thenReturn(PaymentMethod.MOLLIE);
+
+        when(order.getConcert())
+                .thenReturn(concert);
+
+        when(concert.getStatus())
+                .thenReturn(ConcertStatus.PUBLISHED);
+
+        when(order.getProviderPaymentId())
+                .thenReturn("tr_123");
+
+        when(order.getProviderCheckoutUrl())
+                .thenReturn("https://checkout.example.com/123");
+
+        PaymentSession result = paymentService.createPayment(
+                1L,
+                2L,
+                "access-token"
+        );
+
+        assertEquals("tr_123", result.providerPaymentId());
+
+        assertEquals(
+                "https://checkout.example.com/123",
+                result.checkoutUrl()
+        );
 
         verifyNoInteractions(paymentProvider);
     }
