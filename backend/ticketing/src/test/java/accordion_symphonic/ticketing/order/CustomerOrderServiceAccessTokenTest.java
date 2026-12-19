@@ -74,7 +74,7 @@ class CustomerOrderServiceAccessTokenTest {
 
     @Test
     void customerCanReadOrderWithCorrectToken() {
-        when(orderRepository.findByIdAndConcertId(
+        when(orderRepository.findByIdAndConcertIdForUpdate(
                 ORDER_ID,
                 CONCERT_ID
         )).thenReturn(Optional.of(order));
@@ -91,7 +91,7 @@ class CustomerOrderServiceAccessTokenTest {
 
     @Test
     void customerCannotReadOrderWithWrongToken() {
-        when(orderRepository.findByIdAndConcertId(
+        when(orderRepository.findByIdAndConcertIdForUpdate(
                 ORDER_ID,
                 CONCERT_ID
         )).thenReturn(Optional.of(order));
@@ -108,7 +108,7 @@ class CustomerOrderServiceAccessTokenTest {
 
     @Test
     void customerCannotReadOrderWithoutToken() {
-        when(orderRepository.findByIdAndConcertId(
+        when(orderRepository.findByIdAndConcertIdForUpdate(
                 ORDER_ID,
                 CONCERT_ID
         )).thenReturn(Optional.of(order));
@@ -165,11 +165,6 @@ class CustomerOrderServiceAccessTokenTest {
 
     @Test
     void customerReadingExpiredOrderMarksItExpired() {
-        when(orderRepository.findByIdAndConcertId(
-                ORDER_ID,
-                CONCERT_ID
-        )).thenReturn(Optional.of(order));
-
         Order expiredOrder = new Order(
                 order.getConcert(),
                 "kunde@example.com",
@@ -179,8 +174,10 @@ class CustomerOrderServiceAccessTokenTest {
                 "AS-TEST-0001"
         );
 
-        when(orderRepository.findByIdAndConcertId(ORDER_ID, CONCERT_ID))
-                .thenReturn(Optional.of(expiredOrder));
+        when(orderRepository.findByIdAndConcertIdForUpdate(
+                ORDER_ID,
+                CONCERT_ID
+        )).thenReturn(Optional.of(expiredOrder));
 
         OrderResponse response = customerOrderService.getCustomerOrder(
                 CONCERT_ID,
@@ -190,5 +187,4 @@ class CustomerOrderServiceAccessTokenTest {
 
         assertEquals(OrderStatus.EXPIRED, response.status());
         assertEquals(OrderStatus.EXPIRED, expiredOrder.getStatus());
-    }
-}
+    }}

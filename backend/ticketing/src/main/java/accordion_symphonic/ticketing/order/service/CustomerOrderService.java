@@ -38,7 +38,7 @@ public class CustomerOrderService {
             throw new ConcertNotFoundException(concertId);
         }
 
-        Order order = orderRepository.findByIdAndConcertId(orderId, concertId)
+        Order order = orderRepository.findByIdAndConcertIdForUpdate(orderId, concertId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
 
         ensureCustomerHasAccess(order, accessToken);
@@ -110,7 +110,7 @@ public class CustomerOrderService {
             String accessToken
     ) {
         Order order = orderRepository
-                .findByPublicId(publicId)
+                .findByPublicIdForUpdate(publicId)
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND

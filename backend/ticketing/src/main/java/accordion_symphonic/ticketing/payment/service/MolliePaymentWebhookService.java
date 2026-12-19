@@ -3,6 +3,8 @@ package accordion_symphonic.ticketing.payment.service;
 import accordion_symphonic.ticketing.mollie.MollieRoutingService;
 import accordion_symphonic.ticketing.order.Order;
 import accordion_symphonic.ticketing.order.OrderRepository;
+import accordion_symphonic.ticketing.order.OrderStatus;
+import accordion_symphonic.ticketing.order.PaymentMethod;
 import accordion_symphonic.ticketing.order.exception.OrderNotFoundException;
 import accordion_symphonic.ticketing.payment.PaymentEvent;
 import accordion_symphonic.ticketing.payment.PaymentEventRepository;
@@ -78,10 +80,16 @@ public class MolliePaymentWebhookService {
             );
         }
 
-        if (!"paid".equals(payment.status())) {
+        boolean paid = "paid".equals(payment.status());
+
+        boolean unsuccessful =
+                "failed".equals(payment.status())
+                        || "canceled".equals(payment.status())
+                        || "expired".equals(payment.status());
+
+        if (!paid && !unsuccessful) {
             return;
         }
-
         if (payment.metadata() == null
                 || payment.metadata().orderId() == null) {
             throw new IllegalStateException(
@@ -122,10 +130,39 @@ public class MolliePaymentWebhookService {
             );
         }
 
+        if (order.getPaymentMethod() != PaymentMethod.MOLLIE) {
+            throw new IllegalStateException(
+                    "Order is not a Mollie order."
+            );
+        }
+
+        if (!paymentId.equals(order.getProviderPaymentId())) {
+            throw new IllegalStateException(
+                    "Mollie payment does not match order " + orderId
+            );
+        }
+
+        if (unsuccessful) {
+            if (order.getStatus() == OrderStatus.PAYMENT_PENDING) {
+                order.expire();
+            }
+
+            return;
+        }
+
         String eventId = "mollie:" + payment.id();
 
         if (paymentEventRepository.existsByEventId(eventId)) {
             return;
+        }
+
+        if (order.getStatus() != OrderStatus.PAYMENT_PENDING) {
+            throw new IllegalStateException(
+                    "Unexpected order status for paid Mollie payment: "
+                            + orderId
+                            + " - "
+                            + order.getStatus()
+            );
         }
 
         Order paidOrder =

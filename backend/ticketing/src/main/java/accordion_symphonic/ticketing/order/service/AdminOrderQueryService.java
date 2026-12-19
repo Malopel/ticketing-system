@@ -26,7 +26,7 @@ public class AdminOrderQueryService {
             throw new ConcertNotFoundException(concertId);
         }
 
-        List<Order> orders = orderRepository.findByConcertId(concertId);
+        List<Order> orders = orderRepository.findByConcertIdForUpdate(concertId);
 
         for (Order order : orders) {
             if (order.shouldExpire() || order.shouldExpirePayment()) order.expire();

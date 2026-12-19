@@ -22,7 +22,7 @@ public class MolliePaymentWebhookController {
     }
 
     @PostMapping("/webhook")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @ResponseStatus(HttpStatus.OK)
     public void handleWebhook(
             @RequestParam("id") String paymentId
     ) {
