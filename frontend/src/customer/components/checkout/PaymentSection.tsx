@@ -6,6 +6,8 @@ import {cancelOrder as cancelOrderRequest, type OrderResponse} from '../../api/o
 
 import {startBankTransfer} from '../../api/bankTransferApi.ts';
 
+import {startPayment} from '../../api/paymentApi.ts';
+
 import type {BankTransferInstructions} from '../BankTransferInstructions.tsx';
 
 type PaymentSectionProps = {
@@ -16,6 +18,7 @@ type PaymentSectionProps = {
         payment: BankTransferInstructions
     ) => void;
     paymentDisabled: boolean;
+    paymentMethod: 'MOLLIE' | 'BANK_TRANSFER';
 };
 
 function PaymentSection({
@@ -24,6 +27,7 @@ function PaymentSection({
                             onOrderUpdated,
                             onBankTransferStarted,
                             paymentDisabled,
+                            paymentMethod,
                         }: PaymentSectionProps) {
     const [startingPayment, setStartingPayment] =
         useState(false);
@@ -48,12 +52,27 @@ function PaymentSection({
         },
     );
 
+    const continuingPayment =
+        order.status === 'PAYMENT_PENDING' &&
+        order.paymentMethod === 'MOLLIE';
+
     async function handleStartPayment() {
         if (paymentDisabled || startingPayment) return;
 
         try {
             setStartingPayment(true);
             setPaymentError(null);
+
+            if (paymentMethod === 'MOLLIE') {
+                const payment = await startPayment(
+                    order.concertId,
+                    order.id,
+                    accessToken,
+                );
+
+                window.location.assign(payment.checkoutUrl);
+                return;
+            }
 
             const bankTransfer = await startBankTransfer(
                 order.concertId,
@@ -74,7 +93,7 @@ function PaymentSection({
             setPaymentError(
                 error instanceof Error
                     ? error.message
-                    : 'Banküberweisung konnte nicht gestartet werden.',
+                    : 'Zahlung konnte nicht gestartet werden.',
             );
         } finally {
             setStartingPayment(false);
@@ -114,8 +133,9 @@ function PaymentSection({
             {order.concertStatus === 'PUBLISHED' ? (
                 <>
                     <p>
-                        Die Bestellung wurde reserviert und
-                        wartet auf die Zahlung.
+                        {continuingPayment
+                            ? 'Falls du noch nicht bezahlt hast, kannst du zur Zahlungsseite zurückkehren. Wenn du bereits bezahlt hast, warte bitte auf die automatische Bestätigung.'
+                            : 'Die Bestellung wurde reserviert und wartet auf die Zahlung.'}
                     </p>
 
                     <p>
@@ -128,8 +148,10 @@ function PaymentSection({
                     </p>
 
                     <p>
-                        Nach dem nächsten Schritt erhältst du die
-                        Bankverbindung und einen QR-Code.
+                        {paymentMethod === 'MOLLIE'
+                            ? 'Du wirst zur Zahlungsseite weitergeleitet.'
+                            : 'Nach dem nächsten Schritt erhältst du die Bankverbindung und einen QR-Code.'}
+                        {' '}
                         Deine Tickets werden nach bestätigtem
                         Zahlungseingang per E-Mail versendet.
                     </p>
@@ -159,74 +181,80 @@ function PaymentSection({
                     }
                 >
                     {startingPayment
-                        ? 'Überweisung wird vorbereitet...'
+                        ? 'Zahlung wird vorbereitet...'
                         : paymentDisabled
                             ? 'Reservierung abgelaufen'
-                            : 'Überweisungsdaten anzeigen'}
+                            : continuingPayment
+                                ? 'Zur Zahlungsseite'
+                                : paymentMethod === 'MOLLIE'
+                                    ? 'Jetzt bezahlen'
+                                    : 'Überweisungsdaten anzeigen'}
                 </button>
             )}
 
-            <div className="cancel-section">
-                {!showCancelConfirmation && (
-                    <>
-                        <p>
-                            Bestellung doch nicht abschließen?
-                        </p>
-
-                        <button
-                            className="danger-button"
-                            type="button"
-                            onClick={() =>
-                                setShowCancelConfirmation(true)
-                            }
-                            disabled={
-                                startingPayment ||
-                                cancelingOrder
-                            }
-                        >
-                            Bestellung stornieren
-                        </button>
-                    </>
-                )}
-
-                {showCancelConfirmation && (
-                    <div className="cancel-confirmation">
-                        <p>
-                            Möchtest du diese Bestellung
-                            wirklich stornieren?
-                        </p>
-
-                        {cancelError && (
-                            <p className="error-message">
-                                Fehler: {cancelError}
+            {order.status === "RESERVED" && (
+                <div className="cancel-section">
+                    {!showCancelConfirmation && (
+                        <>
+                            <p>
+                                Bestellung doch nicht abschließen?
                             </p>
-                        )}
-
-                        <div className="cancel-actions">
-                            <button
-                                className="secondary-button"
-                                type="button"
-                                onClick={() =>
-                                    setShowCancelConfirmation(false)}
-                                disabled={cancelingOrder}
-                            >
-                                Abbrechen
-                            </button>
 
                             <button
                                 className="danger-button"
                                 type="button"
-                                onClick={handleCancelOrder}
-                                disabled={cancelingOrder}
+                                onClick={() =>
+                                    setShowCancelConfirmation(true)
+                                }
+                                disabled={
+                                    startingPayment ||
+                                    cancelingOrder
+                                }
                             >
-                                {cancelingOrder
-                                    ? 'Bestellung wird storniert...'
-                                    : 'Bestellung stornieren'}
+                                Bestellung stornieren
                             </button>
+                        </>
+                    )}
+
+                    {showCancelConfirmation && (
+                        <div className="cancel-confirmation">
+                            <p>
+                                Möchtest du diese Bestellung
+                                wirklich stornieren?
+                            </p>
+
+                            {cancelError && (
+                                <p className="error-message">
+                                    Fehler: {cancelError}
+                                </p>
+                            )}
+
+                            <div className="cancel-actions">
+                                <button
+                                    className="secondary-button"
+                                    type="button"
+                                    onClick={() =>
+                                        setShowCancelConfirmation(false)}
+                                    disabled={cancelingOrder}
+                                >
+                                    Abbrechen
+                                </button>
+
+                                <button
+                                    className="danger-button"
+                                    type="button"
+                                    onClick={handleCancelOrder}
+                                    disabled={cancelingOrder}
+                                >
+                                    {cancelingOrder
+                                        ? 'Bestellung wird storniert...'
+                                        : 'Bestellung stornieren'}
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                )}
-            </div>
+                    )}
+                </div>
+            )}
         </section>
     );
 }

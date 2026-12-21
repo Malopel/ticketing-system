@@ -111,7 +111,7 @@ describe('OrderStatusPage polling', () => {
 
         expect(
             screen.getByText(
-                /Deine Zahlung wird verarbeitet/,
+                /Deine Zahlung steht noch aus oder wird verarbeitet/,
             ),
         ).toBeInTheDocument();
 

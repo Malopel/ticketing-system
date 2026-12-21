@@ -22,7 +22,9 @@ function getOrderDeadline(
             return order.expiresAt;
 
         case 'PAYMENT_PENDING':
-            return order.paymentExpiresAt;
+            return order.paymentMethod === 'BANK_TRANSFER'
+                ? order.paymentExpiresAt
+                : null;
 
         default:
             return null;

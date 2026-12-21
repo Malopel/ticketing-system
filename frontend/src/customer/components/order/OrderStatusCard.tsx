@@ -38,36 +38,38 @@ function OrderStatusCard({
         <section className="order-status-card">
             <OrderStatusBadge status={order.status}/>
 
-            {order.concertStatus === 'CANCELLED' ? (
+            {order.concertStatus === 'CANCELLED' && (
                 <p>
                     Das zugehörige Konzert wurde abgesagt.
                     Diese Bestellung kann nicht mehr bezahlt werden.
                 </p>
-            ) : (
-                <p>
-                    Deine Tickets sind noch{' '}
-                    <strong>{formattedRemainingTime}</strong>{' '}
-                    für dich reserviert.
-                </p>
             )}
 
-            {order.status === 'PAYMENT_PENDING' &&
-                formattedRemainingTime && (
+            {order.concertStatus === 'PUBLISHED' &&
+                order.status === 'RESERVED' &&
+                formattedRemainingTime !== null && (
                     <p>
-                        Deine Zahlung wird verarbeitet.
-                        Das Zahlungsfenster ist noch{' '}
-                        <strong>
-                            {formattedRemainingTime} Minuten
-                        </strong>{' '}
+                        Deine Tickets sind noch{' '}
+                        <strong>{formattedRemainingTime}</strong>{' '}
+                        für dich reserviert.
+                    </p>
+                )}
+
+            {order.status === 'PAYMENT_PENDING' &&
+                order.paymentMethod === 'BANK_TRANSFER' &&
+                formattedRemainingTime !== null && (
+                    <p>
+                        Dein Zahlungsfenster ist noch{' '}
+                        <strong>{formattedRemainingTime} Minuten</strong>{' '}
                         geöffnet.
                     </p>
                 )}
 
             {order.status === 'PAYMENT_PENDING' &&
-                !formattedRemainingTime && (
+                order.paymentMethod === 'MOLLIE' && (
                     <p>
-                        Deine Zahlung wird verarbeitet.
-                        Aktualisiere den Status in Kürze erneut.
+                        Deine Zahlung steht noch aus oder wird verarbeitet.
+                        Der Bestellstatus wird automatisch aktualisiert.
                     </p>
                 )}
 

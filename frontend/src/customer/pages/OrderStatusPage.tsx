@@ -383,7 +383,10 @@ function OrderStatusPage() {
 
             <OrderDetails order={order}/>
 
-            {order.status === 'RESERVED' && (
+            {(order.status === 'RESERVED' ||
+                (order.status === 'PAYMENT_PENDING' &&
+                    order.paymentMethod === 'MOLLIE' &&
+                    order.concertStatus === 'PUBLISHED')) && (
                 <PaymentSection
                     order={order}
                     accessToken={accessToken}
@@ -393,6 +396,11 @@ function OrderStatusPage() {
                         setBankTransferError(null);
                     }}
                     paymentDisabled={remainingSeconds === 0}
+                    paymentMethod={
+                        order.status === 'PAYMENT_PENDING'
+                            ? 'MOLLIE'
+                            : 'BANK_TRANSFER'
+                    }
                 />
             )}
 
