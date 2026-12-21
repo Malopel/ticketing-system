@@ -98,7 +98,8 @@ public class MolliePaymentProvider implements PaymentProvider {
                 "webhookUrl", backendBaseUrl + "/api/payments/mollie/webhook",
 
                 "metadata", Map.of(
-                        "orderId", order.getId()
+                        "orderId", order.getId(),
+                        "publicId", order.getPublicId()
                 )
         );
     }

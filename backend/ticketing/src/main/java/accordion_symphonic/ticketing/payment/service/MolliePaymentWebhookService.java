@@ -203,7 +203,8 @@ public class MolliePaymentWebhookService {
     }
 
     private record MollieMetadata(
-            Long orderId
+            Long orderId,
+            String publicId
     ) {
     }
 }
